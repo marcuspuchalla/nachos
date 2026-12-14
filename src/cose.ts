@@ -32,7 +32,7 @@ const b64 = (bytes: Uint8Array): string => {
   let s = ''; for (const byte of bytes) s += String.fromCharCode(byte)
   return btoa(s).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_')
 }
-function headers(protectedNode: CborNode, unprotectedNode: CborNode, options: CoseVerifyOptions): Headers {
+function headers(protectedNode: CborNode, unprotectedNode: CborNode, options: CoseVerifyOptions | CoseMacOptions): Headers {
   const bytes = nodeBytes(protectedNode), protectedMap = bytes.length ? map(decodeLossless(bytes, { profile: 'rfc8949' }).node) : new Map<number | bigint | string, CborNode>()
   const unprotected = map(unprotectedNode), values = new Map(protectedMap)
   for (const [key, value] of unprotected) {
@@ -142,8 +142,8 @@ function envelope(input: string | Uint8Array, tag: bigint): CborNode[] {
   if (node.majorType !== 4 || node.children.length !== 4) throw new Error('COSE message requires four elements')
   return node.children
 }
-function payloadOf(node: CborNode, options: CoseVerifyOptions): Uint8Array {
-  if (node.value === null) { if (!options.detachedPayload) throw new Error('Detached COSE payload is required'); return options.detachedPayload.slice() }
+function payloadOf(node: CborNode, options: Pick<CoseVerifyOptions, 'detachedPayload'>): Uint8Array {
+  if (node.value === null) { if (!options.detachedPayload) throw new Error('Detached COSE payload is required'); return new Uint8Array(options.detachedPayload) }
   if (options.detachedPayload !== undefined) throw new Error('Detached payload supplied for an attached message')
   return nodeBytes(node).slice()
 }
@@ -180,4 +180,38 @@ export async function verifyCoseSign(input: string | Uint8Array, keys: CoseVerif
     results.push(await verify(h, item.children[2]!, payload, ['Signature', body.bytes, h.bytes, options.externalAAD ?? new Uint8Array(), payload], keys[i]!, options))
   }
   return { verified: results.every(r => r.verified), signatures: results }
+}
+
+export type CoseMacAlgorithm = 5 | 6 | 7
+export interface CoseMacOptions extends Omit<CoseVerifyOptions, 'algorithm' | 'algorithms'> {
+  algorithm?: CoseMacAlgorithm
+  algorithms?: CoseMacAlgorithm[]
+}
+
+/** RFC 9052 §6.2–6.3. Only full-length RFC 9053 HMAC tags are supported.
+ * Supply a trusted shared secret separately. Discard the payload on failure. */
+export async function verifyCoseMac0(input: string | Uint8Array, key: CryptoKey | Uint8Array, options: CoseMacOptions = {}) {
+  const [p, u, content, tag] = envelope(input, 17n)
+  const h = headers(p!, u!, options)
+  const stated = h.values.get(1)
+  const alg = stated ? label(stated) : options.algorithm
+  if (alg !== 5 && alg !== 6 && alg !== 7) throw new Error('Unsupported COSE MAC algorithm')
+  if ((options.algorithm !== undefined && options.algorithm !== alg) ||
+    (options.algorithms && !options.algorithms.includes(alg))) throw new Error('COSE MAC algorithm disallowed by caller')
+  const bits = alg === 5 ? 256 : alg === 6 ? 384 : 512
+  const hash = 'SHA-' + bits
+  const mac = nodeBytes(tag!)
+  if (mac.length !== bits / 8) throw new Error('Invalid COSE MAC length')
+  const subtle = options.subtle ?? globalThis.crypto?.subtle
+  if (!subtle) throw new Error('Web Crypto is unavailable')
+  const payload = payloadOf(content!, options)
+  const data = useCborEncoder().encode(['MAC0', h.bytes, options.externalAAD ?? new Uint8Array(), payload]).bytes
+  const secret = key instanceof Uint8Array
+    ? await subtle.importKey('raw', new Uint8Array(key), { name: 'HMAC', hash }, false, ['verify'])
+    : key
+  if (secret.type !== 'secret' || secret.algorithm.name !== 'HMAC' ||
+    (secret.algorithm as HmacKeyAlgorithm).hash.name !== hash || !secret.usages.includes('verify'))
+    throw new Error('COSE MAC key algorithm or usage mismatch')
+  const verified = await subtle.verify('HMAC', secret, mac, data)
+  return { verified, algorithm: alg, payload }
 }

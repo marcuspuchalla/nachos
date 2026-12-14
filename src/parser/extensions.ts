@@ -62,6 +62,16 @@ export function decodeObjectIdentifier(bytes: Uint8Array, tag: 110 | 111 | 112 =
 
 export function validateRegisteredTag(node: CborNode): void {
   const tag = tagOf(node), content = node.children[0]!
+  if (tag === 30) {
+    const [num, den] = content.children
+    const big = (n: CborNode) => n.majorType === 6 && n.children[0]?.majorType === 2
+    if (content.majorType !== 4 || content.children.length !== 2 || !num || !den ||
+      !(num.majorType <= 1 || (big(num) && [2, 3].includes(tagOf(num)))) ||
+      !(den.majorType === 0 ? BigInt(den.value as number | bigint) > 0n :
+        big(den) && tagOf(den) === 2 && (den.value as TaggedValue).value !== 0n))
+      throw new Error('Tag 30 requires an integer numerator and positive integer denominator')
+    return
+  }
   if (tag === 55800) {
     // RFC 9277 §2.3. The label is exactly d9 d9f8 da <protocol> 43 424f52.
     const marker = content.children[0]

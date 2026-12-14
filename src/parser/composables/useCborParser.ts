@@ -1,4 +1,5 @@
 /** Unified public decoding entry points. */
+import { readValue } from '../value-reader'
 import type { ParseOptions, ParseResult, ParseResultWithMap, TaggedValue } from '../types'
 import { createResolvedScanner, inputBytes, resolveOptions, sourceMapFor } from '../scanner'
 
@@ -21,6 +22,8 @@ export function useCborParser() {
   }
   const unwrap = (value: ParseResult['value'], options: ParseOptions) => options.unwrapSelfDescribed && value && typeof value === 'object' && 'tag' in value && value.tag === 55799 ? (value as TaggedValue).value : value
   const parse = (input: string | Uint8Array, options?: ParseOptions): ParseResult => {
+    const result = readValue(input, options)
+    if (result) return result
     const { nodes, resolved } = read(input, options)
     return { value: unwrap(nodes[0]!.value, resolved), bytesRead: nodes[0]!.end }
   }

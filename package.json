@@ -1,6 +1,6 @@
 {
   "name": "@marcuspuchalla/nachos",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "NACHOS - Not Another CBOR Handling Object System. RFC 8949 CBOR encoder/decoder with full source map support for interactive debugging. Zero dependencies, TypeScript, works in Node.js and browsers.",
   "keywords": [
     "nachos",
@@ -101,10 +101,11 @@
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
-    "@vitest/coverage-v8": "^2.1.8",
-    "tsup": "^8.0.0",
+    "@vitest/coverage-v8": "^4.1.12",
+    "tsup": "^9.0.0",
     "typescript": "~5.6.3",
-    "vitest": "^2.1.8"
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
   },
   "sideEffects": false,
   "publishConfig": {

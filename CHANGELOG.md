@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-14
+
+- Accelerate ordinary value decoding and avoid unnecessary per-node work in the wire scanner.
+- Validate rational numbers and generic URI syntax. Add COSE_Mac0 verification for full-length SHA-256, SHA-384 and SHA-512 HMACs.
+- Extend CDDL coverage, add scanner differential tests and refresh development dependencies.
+
 ## [0.5.0] - 2026-12-14
 
 - Check embedded items for well-formedness independently of the outer profile, enforce tag 34 padding and emit uppercase base16 for tag 23.

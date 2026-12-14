@@ -1,3 +1,4 @@
+import { isValidUri } from '../uri'
 /**
  * CBOR Tag Parser Composable
  * Handles Major Type 6 (Semantic Tags)
@@ -39,16 +40,6 @@ export function useCborTag() {
     const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
     const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
     return month >= 1 && month <= 12 && day >= 1 && day <= days[month - 1]! && Number(parts[4]) <= 23 && Number(parts[5]) <= 59 && Number(parts[6]) <= 60 && (!parts[8] || Number(parts[8]) <= 23) && (!parts[9] || Number(parts[9]) <= 59)
-  }
-
-  /**
-   * Validates URI format (basic check for scheme)
-   */
-  const isValidUri = (uri: string): boolean => {
-    // Basic URI validation: must have scheme followed by colon
-    // RFC 3986: scheme = ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )
-    const uriRegex = /^[a-zA-Z][a-zA-Z0-9+.-]*:/
-    return uriRegex.test(uri)
   }
 
   /**
@@ -163,7 +154,7 @@ export function useCborTag() {
         }
         const uriStr = getTextStringValue(value)
         if (!isValidUri(uriStr)) {
-          throw new Error(`Tag 32 (URI) contains invalid URI format (missing scheme): "${uriStr}"`)
+          throw new Error(`Tag 32 (URI) contains invalid URI format: "${uriStr}"`)
         }
         break
 

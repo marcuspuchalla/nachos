@@ -82,6 +82,7 @@ export function createResolvedScanner(buffer: Uint8Array, outer: Required<ParseO
   const limits = { ...DEFAULT_LIMITS, ...outer.limits }
   const startTime = Date.now()
   let outputSize = 0
+  let visited = 0
   let float: ReturnType<typeof useCborFloat> | undefined
   let tags: ReturnType<typeof useCborTag> | undefined
   const checkTime = () => {
@@ -92,7 +93,9 @@ export function createResolvedScanner(buffer: Uint8Array, outer: Required<ParseO
     if (outputSize > limits.maxOutputSize) throw new Error(`Output size ${outputSize} bytes exceeds limit of ${limits.maxOutputSize} bytes`)
   }
   const scan = (offset: number, depth = 0, tagDepth = 0, bytes = buffer, options = outer): CborNode => {
-    checkTime()
+    // Check custom deadlines on every item. Amortize clock reads only for
+    // the default one-second budget, and always check at the top level.
+    if (limits.maxParseTime !== DEFAULT_LIMITS.maxParseTime || (visited++ & 127) === 0 || (depth === 0 && tagDepth === 0)) checkTime()
     const initial = bytes[offset]
     if (initial === undefined) throw new Error(`Unexpected end of buffer at offset ${offset}`)
     const mt = initial >> 5
@@ -161,7 +164,7 @@ export function createResolvedScanner(buffer: Uint8Array, outer: Required<ParseO
       const limit = mt === 4 ? limits.maxArrayLength : limits.maxMapSize
       if (ai !== 31 && argument > limit) throw new Error(`${mt === 4 ? 'Array length' : 'Map size'} ${argument} exceeds limit of ${limit}`)
       const count = ai === 31 ? Infinity : Number(argument)
-      const seen = new Set<string>()
+      const seen = mt === 5 && options.dupMapKeyMode !== 'allow' ? new Set<string>() : undefined
       let previous: CborNode | undefined
       const entries: [CborValue, CborValue][] = []
       for (let i = 0; i < count; i++) {
@@ -174,11 +177,11 @@ export function createResolvedScanner(buffer: Uint8Array, outer: Required<ParseO
         end = child.end
         if (mt === 5) {
           const key = options.dupMapKeyMode === 'allow' ? undefined : nodeKey(child)
-          if (key !== undefined && seen.has(key)) {
+          if (key !== undefined && seen!.has(key)) {
             if (options.dupMapKeyMode === 'reject') throw new Error('Duplicate map key detected')
             if (options.dupMapKeyMode === 'warn') logger.warn('Duplicate map key detected; all entries preserved in ALL_ENTRIES_SYMBOL')
           }
-          if (key !== undefined) seen.add(key)
+          if (key !== undefined) seen!.add(key)
           if (options.validateCanonical && previous && compareMapKeys(previous.raw, child.raw, options.mapKeyOrder) >= 0) throw new Error('Map keys not in canonical order')
           previous = child
           if (bytes[end] === undefined) throw new Error(`Unexpected end of buffer while parsing map value for entry ${i}/${count}`)

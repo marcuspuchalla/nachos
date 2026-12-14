@@ -11,9 +11,17 @@
 [![npm version](https://img.shields.io/npm/v/@marcuspuchalla/nachos.svg)](https://www.npmjs.com/package/@marcuspuchalla/nachos)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue.svg)](https://www.typescriptlang.org/)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Test Coverage](https://img.shields.io/badge/coverage-99.4%25-brightgreen.svg)]()
 
 A production-ready, zero-dependency CBOR (Concise Binary Object Representation) codec implementation in TypeScript. Works in Node.js and browsers.
+
+## 0.6.0
+
+Use `decode(input, { allowTrailingData: false })` for one complete value. For ordinary inputs this path skips building a wire tree. It retains duplicate-key behavior, integer boundaries, byte ownership, nesting limits and map entry metadata. Unsupported forms and custom validation options automatically use the wire scanner. Use `decodeLossless` for original bytes and source locations. Benchmark the two APIs separately.
+
+- Tag 32 checks [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986.html) generic URI syntax. Scheme-specific policy remains with the application. Registered validation adds [tag 30 rational numbers](https://peteroupc.github.io/CBOR/rational.html).
+- `verifyCoseMac0(message, trustedSecret, { algorithms: [5] })` verifies attached or detached [COSE_Mac0](https://www.rfc-editor.org/rfc/rfc9052.html#section-6.2) with Web Crypto. Pass raw secret bytes or a verification key. Inspect `verified` before using the payload. This supports full-length HMAC algorithms 5, 6 and 7. It excludes truncated MACs, recipient processing and encryption.
+- Added positive and negative CDDL vectors for .b32, .h32, .b64c, .hexlc and .hexuc under [RFC 9741](https://www.rfc-editor.org/rfc/rfc9741.html).
+- Use Node 24 for development. The runtime entry points are also tested on Node 18. The full Vitest suite requires Node 20.19 or newer.
 
 ## 0.5.0
 

@@ -144,6 +144,8 @@ import { useCborEncoder } from './encoder/composables/useCborEncoder'
 import type { ParseResult, ParseResultWithMap, ParseOptions } from './parser/types'
 import type { EncodeResult, EncodeOptions, EncodableValue } from './encoder/types'
 
+const { parse: parseValue } = useCborParser()
+
 /**
  * Decode CBOR data to JavaScript value
  *
@@ -182,8 +184,7 @@ import type { EncodeResult, EncodeOptions, EncodableValue } from './encoder/type
  * @see {@link https://datatracker.ietf.org/doc/html/rfc8949 | RFC 8949}
  */
 export function decode(input: string | Uint8Array, options?: ParseOptions): ParseResult {
-  const { parse } = useCborParser()
-  return parse(input, options)
+  return parseValue(input, options)
 }
 
 /**
@@ -572,5 +573,5 @@ export { decodeExtendedTime } from './parser/time'
 export type { ExtendedTime, ExtendedPeriod, ExactTimeSeconds } from './parser/time'
 export { createSequenceDecoder, decodeSequenceStream } from './parser/stream'
 export type { SequenceStreamOptions, StreamItem } from './parser/stream'
-export { verifyCoseSign1, verifyCoseSign, importCoseKey } from './cose'
-export type { CoseSignatureAlgorithm, CoseVerificationKey, CoseVerifyOptions, CoseVerification } from './cose'
+export { verifyCoseSign1, verifyCoseSign, verifyCoseMac0, importCoseKey } from './cose'
+export type { CoseSignatureAlgorithm, CoseVerificationKey, CoseVerifyOptions, CoseVerification, CoseMacOptions, CoseMacAlgorithm } from './cose'
