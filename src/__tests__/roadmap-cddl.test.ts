@@ -8,6 +8,12 @@ const validate = (schema: string, diagnostic: string) => validator.validate(enco
 
 describe('RFC 8610 CDDL validation', () => {
   it.each([
+    ['root = 1 .plus 2', '3', '4'],
+    ['root = "a" .cat "b"', '"ab"', '"ac"'],
+    ["root = tstr .hex h'ff'", '"FF"', '"FE"'],
+    ["root = tstr .b64u h'61'", '"YQ"', '"Yg"'],
+    ['root = tstr .base10 42', '"42"', '"43"'],
+    [`root = "h'ff'" ; h'aa'`, `"h'ff'"`, `"h'FF'"`],
     ['root = {name: tstr, age: 0..150, ? active: bool}', '{"name":"Alice","age":42}', '{"name":"Alice","age":151}'],
     ['root = [uint, + tstr]', '[1,"a","b"]', '[1]'],
     ['root = [2*3 uint]', '[1,2,3]', '[1,2,3,4]'],

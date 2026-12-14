@@ -1,7 +1,7 @@
 import type { ParseOptions, TaggedValue, CborValue } from './types'
 import { ALL_ENTRIES_SYMBOL, INDEFINITE_SYMBOL } from './types'
 import type { CborNode } from './scanner'
-import { createScanner, inputBytes, resolveOptions, nodeKey, sourceMapFor } from './scanner'
+import { createResolvedScanner, inputBytes, resolveOptions, nodeKey, sourceMapFor } from './scanner'
 import { bytesToHex } from './utils'
 import { useCborEncoder } from '../encoder/composables/useCborEncoder'
 import type { EncodeOptions, EncodableValue } from '../encoder/types'
@@ -12,7 +12,7 @@ export function decodeLossless(input: string | Uint8Array, options?: ParseOption
   const resolved = resolveOptions(options)
   const bytes = inputBytes(input, resolved)
   if (!bytes.length) throw new Error('Empty input')
-  const node = createScanner(bytes, resolved).scan(0)
+  const node = createResolvedScanner(bytes, resolved).scan(0)
   if (!resolved.allowTrailingData && node.end !== bytes.length) throw new Error('Trailing data after the top-level CBOR item')
   return { node, value: node.value, bytesRead: node.end, sourceMap: sourceMapFor(node) }
 }

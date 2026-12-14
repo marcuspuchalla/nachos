@@ -15,6 +15,10 @@
 
 A production-ready, zero-dependency CBOR (Concise Binary Object Representation) codec implementation in TypeScript. Works in Node.js and browsers.
 
+## 0.5.0
+
+This release updates the IANA tag registry, adds registered checks for embedded sequences and RFC 9277 sequence labels, and corrects tag 24 and base encoding behavior. It also removes repeated parsing work and fixes ownership of input buffers. See the [December review](audits/2026-12-14/README.md) for scope and remaining gaps.
+
 ## 0.4.0
 
 This release includes the July and September audit repairs, incremental CBOR sequences, extended time and IP-address semantics, CDDL and CIP-21 validation, and COSE signature verification. The implementation summary, coverage boundaries and reproducible verification evidence are in [audits/2026-09-21](audits/2026-09-21).

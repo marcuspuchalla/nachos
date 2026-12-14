@@ -1,6 +1,6 @@
 /** Incremental RFC 8742 decoder. Framing consumes each input byte once. */
 import type { CborNode } from './scanner'
-import { createScanner, resolveOptions, sourceMapFor } from './scanner'
+import { createResolvedScanner, resolveOptions, sourceMapFor } from './scanner'
 import type { ParseOptions, CborValue, SourceMapEntry } from './types'
 
 export interface SequenceStreamOptions extends ParseOptions {
@@ -96,7 +96,7 @@ export function createSequenceDecoder(input: SequenceStreamOptions = {}) {
           }
         }
         if (complete) {
-          const bytes = buffer.slice(0, length), node = createScanner(bytes, options).scan(0)
+          const bytes = buffer.slice(0, length), node = createResolvedScanner(bytes, options).scan(0)
           result.push({ index: index++, start: total - length, end: total, value: node.value, node, sourceMap: sourceMapFor(node) })
           length = 0; headerLeft = -1
         }

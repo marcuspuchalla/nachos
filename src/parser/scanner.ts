@@ -1,9 +1,7 @@
 /** One bounded traversal for decoding, source maps, and lossless inspection. */
 import type { CborValue, ParseOptions, SourceMapEntry, TaggedValue, CborByteString } from './types'
 import { DEFAULT_OPTIONS, DEFAULT_LIMITS, INDEFINITE_SYMBOL, ALL_ENTRIES_SYMBOL } from './types'
-import { hexToBytes, readBigUint, validateCanonicalInteger, compareMapKeys, serializeValueForComparison } from './utils'
-import { useCborInteger } from './composables/useCborInteger'
-import { useCborString } from './composables/useCborString'
+import { validateUtf8Strict, hexToBytes, readUint, readBigUint, validateCanonicalInteger, compareMapKeys, frame, serializeValueForComparison } from './utils'
 import { useCborFloat } from './composables/useCborFloat'
 import { useCborTag } from './composables/useCborTag'
 import { validateRegisteredTag } from './extensions'
@@ -49,19 +47,19 @@ export function inputBytes(input: string | Uint8Array, options: ParseOptions): U
   const size = input instanceof Uint8Array ? input.length : input.replace(/\s/g, '').length / 2
   if (size > (options.limits?.maxInputSize ?? DEFAULT_LIMITS.maxInputSize)) throw new Error(`Input size ${size} bytes exceeds limit of ${options.limits?.maxInputSize} bytes`)
   // Own one buffer: views in lossless nodes must not change when callers reuse input.
-  return input instanceof Uint8Array ? input.slice() : hexToBytes(input.replace(/\s/g, ''))
+  return input instanceof Uint8Array ? new Uint8Array(input) : hexToBytes(input.replace(/\s/g, ''))
 }
 
 /** RFC 8949 §5.6.1, including verified erratum 8589 (NaN sign). */
 export function nodeKey(node: CborNode, preserveZero = false): string {
   const { majorType: mt, value, children } = node
-  if (mt === 4) return JSON.stringify(['array', children.map(child => nodeKey(child, preserveZero))])
+  if (mt === 4) return frame('array', children.map(child => nodeKey(child, preserveZero)))
   if (mt === 5) {
     const pairs: string[][] = []
     for (let i = 0; i < children.length; i += 2) pairs.push([nodeKey(children[i]!), nodeKey(children[i + 1]!, preserveZero)])
-    return JSON.stringify(['map', pairs.map(pair => JSON.stringify(pair)).sort()])
+    return frame('map', pairs.map(pair => frame('pair', pair)).sort())
   }
-  if (mt === 6) return JSON.stringify(['tag', String((value as TaggedValue).tag), nodeKey(children[0]!, preserveZero)])
+  if (mt === 6) return frame('tag', [String((value as TaggedValue).tag), nodeKey(children[0]!, preserveZero)])
   if (mt === 7 && node.additionalInfo >= 25) {
     if (!Number.isNaN(value)) return `float:${preserveZero && Object.is(value, -0) ? '-0' : value}` // +0 and -0 are equivalent keys
     const n = node.raw.length - 1
@@ -73,22 +71,28 @@ export function nodeKey(node: CborNode, preserveZero = false): string {
   return serializeValueForComparison(value)
 }
 
+const textDecoder = new TextDecoder('utf-8', { ignoreBOM: true })
 export function createScanner(buffer: Uint8Array, input: ParseOptions = {}) {
-  const options = resolveOptions(input)
-  const limits = { ...DEFAULT_LIMITS, ...options.limits }
+  return createResolvedScanner(buffer, resolveOptions(input))
+}
+
+export function createResolvedScanner(buffer: Uint8Array, outer: Required<ParseOptions>) {
+  // Embedded bytes have their own serialization policy. Share the outer resource budget.
+  const syntax = () => ({ ...outer, strict: false, validateCanonical: false, allowIndefinite: true, validateUtf8Strict: false, validateTagSemantics: false, validatePlutusSemantics: false, validateSetUniqueness: false, validateRegisteredTags: false, dupMapKeyMode: 'allow' as const })
+  const limits = { ...DEFAULT_LIMITS, ...outer.limits }
   const startTime = Date.now()
   let outputSize = 0
-  const integer = useCborInteger().parseIntegerFromBuffer
-  const strings = useCborString()
-  const float = useCborFloat().parseFromBuffer
-  const tags = useCborTag()
-  const check = (allocated = 0) => {
+  let float: ReturnType<typeof useCborFloat> | undefined
+  let tags: ReturnType<typeof useCborTag> | undefined
+  const checkTime = () => {
     if (Date.now() - startTime > limits.maxParseTime) throw new Error(`Parse timeout: exceeded ${limits.maxParseTime}ms limit`)
+  }
+  const account = (allocated: number) => {
     outputSize += allocated
     if (outputSize > limits.maxOutputSize) throw new Error(`Output size ${outputSize} bytes exceeds limit of ${limits.maxOutputSize} bytes`)
   }
-  const scan = (offset: number, depth = 0, tagDepth = 0, bytes = buffer): CborNode => {
-    check()
+  const scan = (offset: number, depth = 0, tagDepth = 0, bytes = buffer, options = outer): CborNode => {
+    checkTime()
     const initial = bytes[offset]
     if (initial === undefined) throw new Error(`Unexpected end of buffer at offset ${offset}`)
     const mt = initial >> 5
@@ -98,7 +102,8 @@ export function createScanner(buffer: Uint8Array, input: ParseOptions = {}) {
     if (ai === 31 && !options.allowIndefinite) throw new Error('Indefinite-length encoding is not allowed (strict/canonical mode)')
     const width = ai < 24 || ai === 31 ? 0 : 2 ** (ai - 24)
     let argument: number | bigint = ai
-    if (width) {
+    if (width && mt !== 7 && width < 8) argument = readUint(bytes, offset + 1, width)
+    else if (width && mt !== 7) {
       const big = readBigUint(bytes, offset + 1, width)
       argument = big <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(big) : big
     }
@@ -111,33 +116,39 @@ export function createScanner(buffer: Uint8Array, input: ParseOptions = {}) {
     let value: CborValue
     const children: CborNode[] = []
     if (mt === 0 || mt === 1) {
-      value = integer(bytes, offset, options).value
-      check(8)
+      value = mt === 0 ? argument
+        : typeof argument === 'bigint' || argument === Number.MAX_SAFE_INTEGER
+          ? -1n - BigInt(argument) : -1 - argument
+      account(8)
     } else if (mt === 7) {
-      value = float(bytes, offset, options).value
-      check(8)
+      float ??= useCborFloat()
+      value = float.parseFromBuffer(bytes, offset, options).value
+      account(8)
     } else if (mt === 2 || mt === 3) {
       if (ai !== 31) {
         if (argument > limits.maxStringLength) throw new Error(`String length ${argument} exceeds limit of ${limits.maxStringLength} bytes`)
         if (argument > bytes.length - headerEnd) throw new Error(`Insufficient data: expected ${argument} bytes at offset ${headerEnd}`)
-        check(Number(argument) * (mt === 3 ? 2 : 1))
-        const result = mt === 2 ? strings.parseByteString(bytes, offset, options) : strings.parseTextString(bytes, offset, options)
-        value = result.value
-        end = offset + result.bytesRead
+        account(Number(argument) * (mt === 3 ? 2 : 1))
+        end = headerEnd + Number(argument)
+        const payload = bytes.subarray(headerEnd, end)
+        if (mt === 2) value = new Uint8Array(payload)
+        else {
+          if (options.validateUtf8Strict) validateUtf8Strict(payload)
+          value = textDecoder.decode(payload)
+        }
       } else {
         let length = 0
         while (bytes[end] !== 255) {
-          check()
           if (bytes[end] === undefined) throw new Error('Incomplete indefinite string: missing break marker')
           if ((bytes[end]! >> 5) !== mt || (bytes[end]! & 31) === 31) throw new Error('Indefinite string must contain only definite-length chunks of the same type')
-          const child = scan(end, depth, tagDepth, bytes)
+          const child = scan(end, depth, tagDepth, bytes, options)
           length += child.end - child.headerEnd
           if (length > limits.maxStringLength) throw new Error(`String length ${length} exceeds limit of ${limits.maxStringLength} bytes`)
           children.push(child)
           end = child.end
         }
         end++
-        check(length * (mt === 3 ? 2 : 1))
+        account(length * (mt === 3 ? 2 : 1))
         if (mt === 2) {
           const joined = new Uint8Array(length)
           let pos = 0
@@ -154,25 +165,24 @@ export function createScanner(buffer: Uint8Array, input: ParseOptions = {}) {
       let previous: CborNode | undefined
       const entries: [CborValue, CborValue][] = []
       for (let i = 0; i < count; i++) {
-        check()
         if (ai === 31 && bytes[end] === 255) { end++; break }
         if (bytes[end] === undefined) throw new Error(ai === 31 ? 'Incomplete indefinite collection: missing break marker' : `Unexpected end of buffer while parsing ${mt === 4 ? 'array element' : 'map entry'} ${i}/${count}`)
         if (i >= limit) throw new Error(`${mt === 4 ? 'Array length' : 'Map size'} exceeds limit of ${limit}`)
-        check(mt === 4 ? 8 : 16)
-        const child = scan(end, depth + 1, tagDepth, bytes)
+        account(mt === 4 ? 8 : 16)
+        const child = scan(end, depth + 1, tagDepth, bytes, options)
         children.push(child)
         end = child.end
         if (mt === 5) {
-          const key = nodeKey(child)
-          if (seen.has(key)) {
+          const key = options.dupMapKeyMode === 'allow' ? undefined : nodeKey(child)
+          if (key !== undefined && seen.has(key)) {
             if (options.dupMapKeyMode === 'reject') throw new Error('Duplicate map key detected')
             if (options.dupMapKeyMode === 'warn') logger.warn('Duplicate map key detected; all entries preserved in ALL_ENTRIES_SYMBOL')
           }
-          seen.add(key)
+          if (key !== undefined) seen.add(key)
           if (options.validateCanonical && previous && compareMapKeys(previous.raw, child.raw, options.mapKeyOrder) >= 0) throw new Error('Map keys not in canonical order')
           previous = child
           if (bytes[end] === undefined) throw new Error(`Unexpected end of buffer while parsing map value for entry ${i}/${count}`)
-          const item = scan(end, depth + 1, tagDepth, bytes)
+          const item = scan(end, depth + 1, tagDepth, bytes, options)
           children.push(item)
           entries.push([child.value, item.value])
           end = item.end
@@ -207,10 +217,11 @@ export function createScanner(buffer: Uint8Array, input: ParseOptions = {}) {
     } else {
       if (tagDepth >= limits.maxTagDepth) throw new Error(`Tag nesting depth exceeds limit of ${limits.maxTagDepth}`)
       if (bytes[end] === undefined) throw new Error(`Unexpected end of buffer after tag ${argument}`)
-      const child = scan(end, depth, tagDepth + 1, bytes)
+      const child = scan(end, depth, tagDepth + 1, bytes, options)
       children.push(child)
       end = child.end
       // Validate the wire content before converting bignums to convenience values.
+      tags ??= useCborTag()
       tags.validateTagSemantics(argument, child.value, { ...options, validateSetUniqueness: false })
       if (options.validateTagSemantics && (argument === 4 || argument === 5)) {
         const [exponent, mantissa] = child.children
@@ -220,15 +231,22 @@ export function createScanner(buffer: Uint8Array, input: ParseOptions = {}) {
       if (options.validateTagSemantics && argument === 24) {
         if (child.majorType !== 2) throw new Error('Tag 24 must contain a byte string')
         const embedded = byteContent(child.value)
-        const item = scan(0, depth + 1, tagDepth + 1, embedded)
+        const item = scan(0, depth + 1, tagDepth + 1, embedded, syntax())
         if (item.end !== embedded.length) throw new Error('Tag 24 must contain exactly one encoded CBOR data item')
+      }
+      if (options.validateRegisteredTags && argument === 63) {
+        if (child.majorType !== 2) throw new Error('Tag 63 requires a byte string')
+        const embedded = byteContent(child.value)
+        const embeddedOptions = syntax()
+        let cursor = 0
+        while (cursor < embedded.length) cursor = scan(cursor, depth + 1, tagDepth + 1, embedded, embeddedOptions).end
       }
       let content = child.value
       if ((argument === 2 || argument === 3) && child.majorType === 2) {
         const data = byteContent(content)
         if (data.length > limits.maxBignumBytes) throw new Error(`Bignum (tag ${argument}) size ${data.length} bytes exceeds limit of ${limits.maxBignumBytes} bytes`)
         let big = 0n
-        for (const byte of data) { check(); big = (big << 8n) | BigInt(byte) }
+        for (const byte of data) { checkTime(); big = (big << 8n) | BigInt(byte) }
         content = argument === 2 ? big : -1n - big
       }
       const plutus = tags.decodePlutusConstructor(argument, child.value)
@@ -238,13 +256,13 @@ export function createScanner(buffer: Uint8Array, input: ParseOptions = {}) {
         const keys = child.children.map(item => nodeKey(item))
         if (new Set(keys).size !== keys.length) throw new Error('Duplicate items in set (tag 258)')
       }
-      check(16)
+      account(16)
     }
     const node = { majorType: mt, additionalInfo: ai, start: offset, headerEnd, end, raw: bytes.subarray(offset, end), value, children }
     if (mt === 6 && options.validateRegisteredTags) validateRegisteredTag(node)
     return node
   }
-  return { scan, options }
+  return { scan, options: outer }
 }
 
 function byteContent(value: CborValue): Uint8Array {

@@ -16,6 +16,13 @@ export type { Cip21Options, Cip21Validation, Cip21Issue } from '../cardano/cip21
 export const CDDL_ENGINE = 'cddl-rs 0.10.7 + nachos RFC 8610 repairs'
 export interface CddlOptions { root?: string; features?: string[]; maxSchemaBytes?: number; parseOptions?: ParseOptions }
 export interface CddlValidation { valid: boolean; errors: string[]; engine: string }
+// The pinned backend requires uppercase hex. Never modify quoted text,
+// UTF-8 byte literals, comments or the case-sensitive base64 alphabet.
+function normalizeHexLiterals(schema: string) {
+  return schema.replace(/;[^\r\n]*|"(?:[^"\\]|\\[\s\S])*"|'(?:[^'\\]|\\[\s\S])*'|\bh'[0-9a-fA-F\s]*'/g,
+    token => token.startsWith("h'") ? 'h' + token.slice(1).toUpperCase() : token)
+}
+
 /**
  * Pass the bytes of @marcuspuchalla/nachos/cddl.wasm (or a compiled module).
  * Loading is explicit: the core codec never downloads or initializes WASM.
@@ -31,6 +38,7 @@ export function createCddlValidator(wasm: BufferSource | WebAssembly.Module) {
         const limit = options.maxSchemaBytes ?? 256 * 1024
         if (!Number.isSafeInteger(limit) || limit < 0) throw new Error('Invalid schema size limit')
         if (new TextEncoder().encode(schema).length > limit) throw new Error('CDDL schema exceeds size limit')
+        if (!trustedSchemas.has(schema)) schema = normalizeHexLiterals(schema)
         if (options.root) {
           if (!/^[A-Za-z_$@][A-Za-z0-9_$@.\-]*$/.test(options.root)) throw new Error('Invalid CDDL root rule name')
           let name = 'nachos-entry'

@@ -409,14 +409,14 @@ export function serializeValueForComparison(value: unknown): string {
   if (typeof value === 'bigint') return `num:${value}`
   if (typeof value === 'string') return `str:${JSON.stringify(value)}`
   if (value instanceof Uint8Array) return `bytes:${bytesToHex(value)}`
-  if (Array.isArray(value)) return JSON.stringify(['array', value.map(serializeValueForComparison)])
+  if (Array.isArray(value)) return frame('array', value.map(serializeValueForComparison))
   if (typeof value === 'object') {
     if ('type' in value && value.type === 'cbor-byte-string' && 'bytes' in value) return serializeValueForComparison(value.bytes)
     if ('type' in value && value.type === 'cbor-text-string' && 'text' in value) return serializeValueForComparison(value.text)
-    if ('tag' in value && 'value' in value) return JSON.stringify(['tag', String(value.tag), serializeValueForComparison(value.value)])
+    if ('tag' in value && 'value' in value) return frame('tag', [String(value.tag), serializeValueForComparison(value.value)])
     if ('simpleValue' in value) return `simple:${value.simpleValue}`
     const entries = value instanceof Map ? [...value.entries()] : Object.entries(value)
-    return JSON.stringify(['map', entries.map(([k, v]) => JSON.stringify([serializeValueForComparison(k), serializeValueForComparison(v)])).sort()])
+    return frame('map', entries.map(([k, v]) => frame('pair', [serializeValueForComparison(k), serializeValueForComparison(v)])).sort())
   }
   throw new Error(`Unsupported CBOR comparison type: ${typeof value}`)
 }
@@ -440,4 +440,9 @@ export function hasDuplicates(items: unknown[]): boolean {
   }
 
   return false
+}
+
+// Length prefixes avoid recursively escaping nested JSON strings during key comparison.
+export function frame(kind: string, parts: string[]): string {
+  return kind + ':' + parts.map(part => part.length + ':' + part).join('')
 }

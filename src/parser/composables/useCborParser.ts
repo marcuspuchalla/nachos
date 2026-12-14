@@ -1,13 +1,13 @@
 /** Unified public decoding entry points. */
 import type { ParseOptions, ParseResult, ParseResultWithMap, TaggedValue } from '../types'
-import { createScanner, inputBytes, resolveOptions, sourceMapFor } from '../scanner'
+import { createResolvedScanner, inputBytes, resolveOptions, sourceMapFor } from '../scanner'
 
 export function useCborParser() {
   const read = (input: string | Uint8Array, options?: ParseOptions, sequence = false) => {
     const resolved = resolveOptions(options)
     const bytes = inputBytes(input, resolved)
     if (!sequence && !bytes.length) throw new Error('Empty hex string / Empty input')
-    const scanner = createScanner(bytes, resolved)
+    const scanner = createResolvedScanner(bytes, resolved)
     const nodes = []
     let offset = 0
     while (offset < bytes.length) {

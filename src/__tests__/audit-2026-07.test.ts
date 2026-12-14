@@ -256,9 +256,9 @@ describe('C14 — tags 21-23 expected later encodings', () => {
       .toBe('++8=')
   })
 
-  it('tag 23 converts to lowercase base16', () => {
+  it('tag 23 converts to uppercase base16', () => {
     expect(applyExpectedEncoding({ tag: 23, value: new Uint8Array([0xde, 0xad, 0xbe, 0xef]) }))
-      .toBe('deadbeef')
+      .toBe('DEADBEEF')
   })
 
   it('returns null for non-21/22/23 tags and non-byte content', () => {

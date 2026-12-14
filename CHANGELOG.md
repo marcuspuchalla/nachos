@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-14
+
+- Check embedded items for well-formedness independently of the outer profile, enforce tag 34 padding and emit uppercase base16 for tag 23.
+- Validate tag 63 and RFC 9277 sequence labels in registered mode. Refresh IANA tag names, content constraints and references.
+- Own Buffer input, bound nested comparison key growth, avoid repeated argument decoding and reuse UTF-8 decoding.
+- Add Cardano annotation of parsed wire nodes so consumers can avoid rescanning input and identify duplicate map values by byte offset.
+
 ## [0.4.0] - 2026-09-21 - July and September audit repairs
 
 Repairs the audited core parsing, encoding and Cardano-helper defects. Optional application protocols remain separately scoped. July regressions are recorded in

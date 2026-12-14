@@ -168,7 +168,7 @@ export function useCborTag() {
         break
 
       case 33: // base64url without padding
-      case 34: // base64 without padding
+      case 34: // base64 with padding
         {
           if (!shouldValidateStandard) break
 
@@ -187,7 +187,7 @@ export function useCborTag() {
           const tail = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789' + (tagNumber === 33 ? '-_' : '+/')
           const last = tail.indexOf(unpadded.slice(-1))
           const remainder = unpadded.length % 4
-          const badPadding = padding > 0 && (b64Str.length % 4 !== 0 || padding !== (4 - remainder) % 4)
+          const badPadding = tagNumber === 34 && (b64Str.length % 4 !== 0 || padding !== (4 - remainder) % 4)
           const badBits = (remainder === 2 && (last & 15) !== 0) || (remainder === 3 && (last & 3) !== 0)
           if (!alphabet.test(b64Str) || remainder === 1 || badPadding || badBits) {
             throw new Error(
@@ -433,7 +433,7 @@ export function useCborTag() {
    * helper converts a byte-string content to the string form the tag promises:
    * - Tag 21: base64url without padding
    * - Tag 22: base64 (with padding)
-   * - Tag 23: base16 (lowercase hex)
+   * - Tag 23: base16 (uppercase hex)
    *
    * @param tagged - A decoded tagged value
    * @returns The converted string, or null when the tag/content don't apply
@@ -457,8 +457,8 @@ export function useCborTag() {
     }
 
     if (tagged.tag === 23) {
-      // base16 (lowercase)
-      return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('')
+      // base16 (uppercase)
+      return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase()
     }
 
     // base64 via btoa-compatible manual encoding (no Node Buffer dependency)

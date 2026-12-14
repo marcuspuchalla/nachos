@@ -4,7 +4,7 @@
 <registry xmlns="http://www.iana.org/assignments" id="cbor-tags">
   <title>Concise Binary Object Representation (CBOR) Tags</title>
   <created>2013-09-19</created>
-  <updated>2026-07-20</updated>
+  <updated>2026-12-11</updated>
   <category>Concise Binary Object Representation (CBOR)</category>
   
   <registry id="tags">
@@ -202,7 +202,7 @@
     <record date="2014-05-09">
       <value>37</value>
       <description>byte string</description>
-      <semantics>Binary UUID (<xref type="rfc" data="rfc9562">RFC9562, Section 4</xref>)</semantics>
+      <semantics>Binary UUID (<xref type="rfc" data="rfc9562" section="4"/>)</semantics>
       <xref type="uri" data="https://github.com/lucas-clemente/cbor-specs/blob/master/uuid.md"/>
       <xref type="person" data="Lucas_Clemente"/>
     </record>
@@ -210,7 +210,7 @@
       <value>38</value>
       <description>array</description>
       <semantics>Language-tagged string</semantics>
-      <xref type="rfc" data="rfc9290">RFC9290, Appendix A</xref>
+      <xref type="rfc" data="rfc9290" appendix="A"/>
     </record>
     <record date="2014-07-01">
       <value>39</value>
@@ -304,7 +304,7 @@
     <record date="2025-12-09" updated="2026-01-15">
       <value>58</value>
       <description>(any)</description>
-      <semantics>An array claim element intended to be redacted, or a map key whose key and value are intended to be redacted. (TEMPORARY - registered 2025-12-09, expires 2026-12-09)</semantics>
+      <semantics>An array claim element intended to be redacted, or a map key whose key and value are intended to be redacted. (TEMPORARY - registered 2025-12-09, publication requested 2026-07-22)</semantics>
       <xref type="draft" data="draft-ietf-spice-sd-cwt-06" section="11.1"/>
     </record>
     <record>
@@ -315,7 +315,7 @@
     <record date="2025-12-09" updated="2026-01-15">
       <value>60</value>
       <description>byte string</description>
-      <semantics>A selective disclosure redacted (array) claim element. (TEMPORARY - registered 2025-12-09, expires 2026-12-09)</semantics>
+      <semantics>A selective disclosure redacted (array) claim element. (TEMPORARY - registered 2025-12-09, publication requested 2026-07-22)</semantics>
       <xref type="draft" data="draft-ietf-spice-sd-cwt-06" section="5.1"/>
     </record>
     <record date="2017-09-08">
@@ -328,15 +328,14 @@
     <record date="2026-01-27">
       <value>62</value>
       <description>uint .gt 0</description>
-      <semantics>A marker of a location in a map or an array where a decoy is intended to be inserted. (TEMPORARY - registered 2026-01-27, expires 2027-01-27)</semantics>
+      <semantics>A marker of a location in a map or an array where a decoy is intended to be inserted. (TEMPORARY - registered 2026-01-27, publication requested 2026-07-22)</semantics>
       <xref type="draft" data="draft-ietf-spice-sd-cwt-06" section="11.2"/>
     </record>
     <record date="2020-06-26">
       <value>63</value>
       <description>byte string</description>
       <semantics>Encoded CBOR Sequence <xref type="rfc" data="rfc8742"/></semantics>
-      <xref type="draft" data="draft-bormann-cbor-notable-tags-02">draft-bormann-cbor-notable-tags-02, 
-      Section 2.1</xref>
+      <xref type="draft" data="draft-bormann-cbor-notable-tags-02" section="2.1"/>
     </record>
     <record date="2019-02-28">
       <value>64</value>
@@ -549,7 +548,7 @@
     <record date="2025-04-03">
       <value>107</value>
       <description>map</description>
-      <semantics>SUIT_Envelope as defined in Appendix A of <xref type="draft" data="RFC-ietf-suit-manifest-34"/></semantics>
+      <semantics>SUIT_Envelope as defined in <xref type="draft" data="RFC-ietf-suit-manifest-34" appendix="A" label-format="of"/></semantics>
       <xref type="draft" data="RFC-ietf-suit-manifest-34"/>
     </record>
     <record date="2025-02-13">
@@ -971,7 +970,7 @@
     <record date="2025-06-10">
       <value>554</value>
       <description>string</description>
-      <semantics>A CBOR tag that contains a PEM encoded SubjectPublicKeyInfo. See Section 13 of <xref type="rfc" data="rfc7468"/>.</semantics>
+      <semantics>A CBOR tag that contains a PEM encoded SubjectPublicKeyInfo. See <xref type="rfc" data="rfc7468" section="13" label-format="of"/>.</semantics>
       <xref type="uri" data="https://trustedcomputinggroup.org/wp-content/uploads/TCG-Endorsement-Architecture-for-Devices-V1-R38_pub.pdf">TCG DICE Endorsement Architecture for Devices</xref>
       <xref type="uri" data="https://trustedcomputinggroup.org/wp-content/uploads/Errata-for-DICE-Endorsement-Architecture-for-Devices-Version-1.1-Revision1_pub.pdf">TCG Errata for DICE Endorsement Architecture for Devices Version 1.1</xref>
       <xref type="person" data="TCG"/>
@@ -979,7 +978,7 @@
     <record date="2025-06-10">
       <value>555</value>
       <description>string</description>
-      <semantics>A CBOR tag that contains a PEM encoded SubjectPublicKeyInfo. See Section 13 of <xref type="rfc" data="rfc7468"/>.</semantics>
+      <semantics>A CBOR tag that contains a PEM encoded SubjectPublicKeyInfo. See <xref type="rfc" data="rfc7468" section="13" label-format="of"/>.</semantics>
       <xref type="uri" data="https://trustedcomputinggroup.org/wp-content/uploads/TCG-Endorsement-Architecture-for-Devices-V1-R38_pub.pdf">TCG DICE Endorsement Architecture for Devices</xref>
       <xref type="uri" data="https://trustedcomputinggroup.org/wp-content/uploads/Errata-for-DICE-Endorsement-Architecture-for-Devices-Version-1.1-Revision1_pub.pdf">TCG Errata for DICE Endorsement Architecture for Devices Version 1.1</xref>
       <xref type="person" data="TCG"/>
@@ -1039,7 +1038,7 @@
     </record>
     <record date="2024-11-26">
       <value>601</value>
-      <description>map (Claims-Set as per Appendix A of <xref type="rfc" data="rfc9781"/>)</description>
+      <description>map (Claims-Set as per <xref type="rfc" data="rfc9781" appendix="A" label-format="of"/>)</description>
       <semantics>Unprotected CWT Claims Set <xref type="rfc" data="rfc9781"/></semantics>
       <xref type="rfc" data="rfc9781"/>
     </record>
@@ -1047,7 +1046,7 @@
       <value>602</value>
       <description>array</description>
       <semantics>Detached EAT Bundle</semantics>
-      <xref type="rfc" data="rfc9711">RFC9711, Section 5</xref>
+      <xref type="rfc" data="rfc9711" section="5"/>
     </record>
     <record>
       <value>603-1000</value>
@@ -1058,19 +1057,19 @@
       <value>1001</value>
       <description>map</description>
       <semantics>extended time</semantics>
-      <xref type="rfc" data="rfc9581">RFC9581, Section 3</xref>
+      <xref type="rfc" data="rfc9581" section="3"/>
     </record>
     <record date="2017-06-14" updated="2024-07-25">
       <value>1002</value>
       <description>map</description>
       <semantics>duration</semantics>
-      <xref type="rfc" data="rfc9581">RFC9581, Section 4</xref>
+      <xref type="rfc" data="rfc9581" section="4"/>
     </record>
     <record date="2017-06-14" updated="2024-07-25">
       <value>1003</value>
       <description>array</description>
       <semantics>period</semantics>
-      <xref type="rfc" data="rfc9581">RFC9581, Section 5</xref>
+      <xref type="rfc" data="rfc9581" section="5"/>
     </record>
     <record date="2020-06-05">
       <value>1004</value>
@@ -1119,7 +1118,7 @@
     <record date="2025-04-03">
       <value>1070</value>
       <description>map</description>
-      <semantics>SUIT_Manifest as defined in Appendix A of <xref type="draft" data="RFC-ietf-suit-manifest-34"/></semantics>
+      <semantics>SUIT_Manifest as defined in <xref type="draft" data="RFC-ietf-suit-manifest-34" appendix="A" label-format="of"/></semantics>
       <xref type="draft" data="RFC-ietf-suit-manifest-34"/>
     </record>
     <record>
@@ -1142,19 +1141,19 @@
       <value>18300-18555</value>
       <description>byte string</description>
       <semantics>Bare Hash value (COSE algorithm -256 to -1)</semantics>
-      <xref type="draft" data="draft-bormann-cbor-notable-tags-09">draft-bormann-cbor-notable-tags-09, Section 3.1.1</xref>
+      <xref type="draft" data="draft-bormann-cbor-notable-tags-09" section="3.1.1"/>
     </record>
     <record date="2023-08-09">
       <value>18556</value>
       <description>array</description>
       <semantics>[COSE algorithm identifier, Base Hash value]</semantics>
-      <xref type="draft" data="draft-bormann-cbor-notable-tags-09">draft-bormann-cbor-notable-tags-09, Section 3.1.1</xref>
+      <xref type="draft" data="draft-bormann-cbor-notable-tags-09" section="3.1.1"/>
     </record>
     <record date="2023-08-09">
       <value>18557-18811</value>
       <description>byte string</description>
       <semantics>Bare Hash value (COSE algorithm 1 to 255)</semantics>
-      <xref type="draft" data="draft-bormann-cbor-notable-tags-09">draft-bormann-cbor-notable-tags-09, Section 3.1.1</xref>
+      <xref type="draft" data="draft-bormann-cbor-notable-tags-09" section="3.1.1"/>
     </record>
     <record>
       <value>18812-20852</value>
@@ -1177,7 +1176,7 @@
       <value>21065</value>
       <description>text string</description>
       <semantics>I-Regexp</semantics>
-      <xref type="draft" data="draft-bormann-cbor-notable-tags-11">draft-bormann-cbor-notable-tags-11, Section 2.1</xref>
+      <xref type="draft" data="draft-bormann-cbor-notable-tags-11" section="2.1"/>
       <xref type="rfc" data="rfc9485"/>
     </record>
     <record date="2023-08-04">
@@ -1196,7 +1195,7 @@
       <value>21334</value>
       <description>uint</description>
       <semantics>(always invalid in interchange) programming aid for simple values</semantics>
-      <xref type="draft" data="draft-bormann-cbor-notable-tags-12">draft-bormann-cbor-notable-tags-12, Section 10.2 </xref>
+      <xref type="draft" data="draft-bormann-cbor-notable-tags-12" section="10.2"/>
     </record>
     <record>
       <value>21335-21606</value>
@@ -1282,7 +1281,21 @@
       <file type="template">template/32872</file>
     </record>
     <record>
-      <value>32873-39999</value>
+      <value>32873-32999</value>
+      <description>Unassigned</description>
+      <semantics/>
+    </record>
+    <record date="2026-10-08">
+      <value>33000</value>
+      <description>array</description>
+      <semantics>TLA+ function as an array of [argument, value] pairs</semantics>
+      <xref type="person" data="Markus_Alexander_Kuppe"/>
+      <xref type="person" data="Younes_Akhouayri"/>
+      <xref type="uri" data="https://gist.github.com/younes-io/8bbc63cffd4811f6aa2776c7301eb360"/>
+      <file type="template">template/33000</file>
+    </record>
+    <record>
+      <value>33001-39999</value>
       <description>Unassigned</description>
       <semantics/>
     </record>
@@ -1755,7 +1768,26 @@ uncertainty)
       <file type="template">template/44252</file>
     </record>
     <record>
-      <value>44253-49999</value>
+      <value>44253-46009</value>
+      <description>Unassigned</description>
+      <semantics/>
+    </record>
+    <record date="2026-09-18">
+      <value>46010</value>
+      <description>byte string, exactly 4 bytes</description>
+      <semantics>CRC-32/ISO-HDLC digest</semantics>
+      <xref type="person" data="Hans_Larsen"/>
+      <file type="template">template/46010</file>
+    </record>
+    <record date="2026-09-18">
+      <value>46011</value>
+      <description>byte string, exactly 16 bytes</description>
+      <semantics>MD5 digest</semantics>
+      <xref type="person" data="Hans_Larsen"/>
+      <file type="template">template/46011</file>
+    </record>
+    <record>
+      <value>46012-49999</value>
       <description>Unassigned</description>
       <semantics/>
     </record>
@@ -1864,7 +1896,36 @@ uncertainty)
       <file type="template">template/51997</file>
     </record>
     <record>
-      <value>51998-55798</value>
+      <value>51998-55002</value>
+      <description>Unassigned</description>
+      <semantics/>
+    </record>
+    <record updated="2026-11-09">
+      <value>55003</value>
+      <description>Byte string</description>
+      <semantics>USOF blob reference</semantics>
+      <xref type="uri" data="https://drive.google.com/file/d/1xzklZHkAYskOV-bqF25535nJdby6OnKC/view?usp=sharing">Unified Spatial Object Format Specification</xref>
+      <xref type="person" data="Daryl_van_den_Brink"/>
+      <file type="template">template/55003</file>
+    </record>
+    <record updated="2026-11-09">
+      <value>55004</value>
+      <description>Text string</description>
+      <semantics>USOF data type reference</semantics>
+      <xref type="uri" data="https://drive.google.com/file/d/1xzklZHkAYskOV-bqF25535nJdby6OnKC/view?usp=sharing">Unified Spatial Object Format Specification</xref>
+      <xref type="person" data="Daryl_van_den_Brink"/>
+      <file type="template">template/55004</file>
+    </record>
+    <record updated="2026-11-09">
+      <value>55005</value>
+      <description>Unsigned integer</description>
+      <semantics>USOF object reference</semantics>
+      <xref type="uri" data="https://drive.google.com/file/d/1xzklZHkAYskOV-bqF25535nJdby6OnKC/view?usp=sharing">Unified Spatial Object Format Specification</xref>
+      <xref type="person" data="Daryl_van_den_Brink"/>
+      <file type="template">template/55005</file>
+    </record>
+    <record>
+      <value>55006-55798</value>
       <description>Unassigned</description>
       <semantics/>
     </record>
@@ -1987,7 +2048,20 @@ uncertainty)
       <xref type="person" data="Ned_Smith"/>
     </record>
     <record>
-      <value>60022-65534</value>
+      <value>60022-60099</value>
+      <description>Unassigned</description>
+      <semantics/>
+    </record>
+    <record date="2026-11-25">
+      <value>60100</value>
+      <description>byte string</description>
+      <semantics>CBOR-LD-Ex annotation block.</semantics>
+      <xref type="uri" data="https://github.com/jemsbhai/cbor-ld-ex/blob/v0.4.6/spec/FORMAL_MODEL.md"/>
+      <xref type="person" data="Muntaser_Syed"/>
+      <file type="template">template/60100</file>
+    </record>
+    <record>
+      <value>60101-65534</value>
       <description>Unassigned</description>
       <semantics/>
     </record>
@@ -2023,8 +2097,15 @@ uncertainty)
       <xref type="person" data="Janis_Danisevskis"/>
       <file type="template">template/80150-80199</file>
     </record>
+    <record date="2026-12-11">
+      <value>80200-80299</value>
+      <description>byte string, array or map</description>
+      <semantics>Private tags as suggested in <xref type="uri" data="https://mailarchive.ietf.org/arch/msg/cbor/NJlskB63pjXFt5a6S37tiwJBbCM/"/>.</semantics>
+      <xref type="person" data="Infra_Ops"/>
+      <file type="template">template/80200-80299</file>
+    </record>
     <record>
-      <value>80200-133132</value>
+      <value>80300-133132</value>
       <description>Unassigned</description>
       <semantics/>
     </record>
@@ -2066,7 +2147,19 @@ suite, cryptographic feature, or proof role (base or derived).</semantics>
       <xref type="person" data="Brian_Trammell"/>
     </record>
     <record>
-      <value>15309737-1146111422</value>
+      <value>15309737-827539797</value>
+      <description>Unassigned</description>
+      <semantics/>
+    </record>
+    <record date="2026-09-18">
+      <value>827539798</value>
+      <description>array</description>
+      <semantics>Universal Saves Format bundle</semantics>
+      <xref type="person" data="Hans_Larsen"/>
+      <file type="template">template/827539798</file>
+    </record>
+    <record>
+      <value>827539799-1146111422</value>
       <description>Unassigned</description>
       <semantics/>
     </record>
@@ -2185,7 +2278,7 @@ Packet, used for embedding authorship claims in space-constrained contexts
       <value>1413829460</value>
       <description>any</description>
       <semantics>Explicitly none.</semantics>
-      <xref type="uri" data="https://www.ietf.org/archive/id/draft-bormann-cbor-notable-tags-15.html#name-test-tag">draft-bormann-cbor-notable-tags-15, Section 10.3</xref>
+      <xref type="draft" data="draft-bormann-cbor-notable-tags-15" section="10.3"/>
       <xref type="person" data="Joe_Hildebrand"/>
       <file type="template">template/1413829460</file>
     </record>
@@ -2212,7 +2305,7 @@ confidence scores, and forensic assessments per the IETF RATS architecture.</sem
     <record date="2025-09-08">
       <value>1482048304-1482048346</value>
       <description>integer or map</description>
-      <semantics>Xbox Virtual Container identifiers for use with <xref type="rfc" data="rfc9277">RFC 9277</xref></semantics>
+      <semantics>Xbox Virtual Container identifiers for use with <xref type="rfc" data="rfc9277"/></semantics>
       <xref type="person" data="Jon_Caruana"/>
       <file type="template">template/1482048304-1482048346</file>
     </record>
@@ -2223,7 +2316,7 @@ confidence scores, and forensic assessments per the IETF RATS architecture.</sem
     </record>
     <record date="2022-05-23">
       <value>1668546817-1668612095</value>
-      <description>byte string or any CBOR data item (see Appendix B of <xref type="rfc" data="rfc9277"/>)</description>
+      <description>byte string or any CBOR data item (see <xref type="rfc" data="rfc9277" appendix="B" label-format="of"/>)</description>
       <semantics>the representation of content-format ct &lt; 65025 is indicated by tag number TN(ct) = 0x63740101 + (ct / 255) * 256 + ct % 255</semantics>
       <xref type="rfc" data="rfc9277"/>
     </record>
@@ -2259,7 +2352,19 @@ confidence scores, and forensic assessments per the IETF RATS architecture.</sem
       <file type="template">template/1735551332</file>
     </record>
     <record>
-      <value>1735551333-4294967294</value>
+      <value>1735551333-3050242966</value>
+      <description>Unassigned</description>
+      <semantics/>
+    </record>
+    <record date="2026-11-27">
+      <value>3050242967</value>
+      <description>map</description>
+      <semantics>Description of a running application</semantics>
+      <xref type="person" data="Christian_Amsüss"/>
+      <file type="template">template/3050242967</file>
+    </record>
+    <record>
+      <value>3050242968-4294967294</value>
       <description>Unassigned</description>
       <semantics/>
     </record>
@@ -2486,6 +2591,12 @@ confidence scores, and forensic assessments per the IETF RATS architecture.</sem
       <uri>mailto:ietf&amp;trammell.ch</uri>
       <updated>2016-08-17</updated>
     </person>
+    <person id="Christian_Amsüss">
+      <name>Christian Amsüss</name>
+      <org>Ariel OS</org>
+      <uri>mailto:christian&amp;amsuess.com</uri>
+      <updated>2026-11-27</updated>
+    </person>
     <person id="Christopher_Head">
       <name>Christopher Head</name>
       <uri>mailto:chead&amp;chead.ca</uri>
@@ -2500,6 +2611,11 @@ confidence scores, and forensic assessments per the IETF RATS architecture.</sem
       <name>Danilo Vidovic</name>
       <uri>mailto:cbor&amp;allthingstalk.com</uri>
       <updated>2018-04-17</updated>
+    </person>
+    <person id="Daryl_van_den_Brink">
+      <name>Daryl Van Den Brink</name>
+      <uri>mailto:daryl.vandenbrink&amp;maptek.com.au</uri>
+      <updated>2026-11-09</updated>
     </person>
     <person id="David_Lee_Condrey">
       <name>David Lee Condrey</name>
@@ -2535,6 +2651,16 @@ confidence scores, and forensic assessments per the IETF RATS architecture.</sem
       <name>Greg Bernstein</name>
       <uri>mailto:gregb&amp;grotto-networking.com</uri>
       <updated>2024-08-28</updated>
+    </person>
+    <person id="Hans_Larsen">
+      <name>Hans Larsen</name>
+      <uri>mailto:spec&amp;1retro.com</uri>
+      <updated>2026-09-18</updated>
+    </person>
+    <person id="Infra_Ops">
+      <name>Infra Ops</name>
+      <uri>mailto:cbor&amp;unchained.com</uri>
+      <updated>2026-12-11</updated>
     </person>
     <person id="IS4">
       <name>IS4</name>
@@ -2576,6 +2702,11 @@ confidence scores, and forensic assessments per the IETF RATS architecture.</sem
       <uri>mailto:cbor&amp;schmorp.de</uri>
       <updated>2013-11-26</updated>
     </person>
+    <person id="Markus_Alexander_Kuppe">
+      <name>Markus Alexander Kuppe</name>
+      <uri>mailto:markus&amp;tlapl.us</uri>
+      <updated>2026-10-08</updated>
+    </person>
     <person id="Mathew_Meins">
       <name>Mathew Meins</name>
       <uri>mailto:mm&amp;blackhelicopters.net</uri>
@@ -2605,6 +2736,11 @@ confidence scores, and forensic assessments per the IETF RATS architecture.</sem
       <name>Mihai Bazon</name>
       <uri>mailto:mihai.bazon&amp;gmail.com</uri>
       <updated>2025-04-03</updated>
+    </person>
+    <person id="Muntaser_Syed">
+      <name>Muntaser Syed</name>
+      <uri>mailto:msyed2011&amp;my.fit.edu</uri>
+      <updated>2026-11-25</updated>
     </person>
     <person id="Ned_Smith">
       <name>Ned Smith</name>
@@ -2700,6 +2836,11 @@ confidence scores, and forensic assessments per the IETF RATS architecture.</sem
       <name>Wolf McNally</name>
       <uri>mailto:wolf&amp;wolfmcnally.com</uri>
       <updated>2025-04-28</updated>
+    </person>
+    <person id="Younes_Akhouayri">
+      <name>Younes Akhouayri</name>
+      <uri>mailto:git&amp;younes.io</uri>
+      <updated>2026-10-08</updated>
     </person>
   </people>
   

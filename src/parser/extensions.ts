@@ -62,6 +62,16 @@ export function decodeObjectIdentifier(bytes: Uint8Array, tag: 110 | 111 | 112 =
 
 export function validateRegisteredTag(node: CborNode): void {
   const tag = tagOf(node), content = node.children[0]!
+  if (tag === 55800) {
+    // RFC 9277 §2.3. The label is exactly d9 d9f8 da <protocol> 43 424f52.
+    const marker = content.children[0]
+    if (node.additionalInfo !== 25 || content.majorType !== 6 || content.additionalInfo !== 26 ||
+        tagOf(content) < 32768 || !marker || marker.majorType !== 2 || marker.additionalInfo !== 3 ||
+        !bytesOf(marker).every((byte, i) => byte === [0x42, 0x4f, 0x52][i])) {
+      throw new Error('Invalid RFC 9277 labeled CBOR sequence header')
+    }
+    return
+  }
   if (tag === 52 || tag === 54) { decodeIpAddress(node); return }
   if (tag >= 1001 && tag <= 1003) { decodeExtendedTime(node); return }
   if (isTyped(tag)) { typedArrayView(node); return }

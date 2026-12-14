@@ -3,6 +3,7 @@
  * Provides human-readable interpretations and Cardano-specific context
  */
 
+import type { CborNode } from '../../parser/scanner'
 import type { SourceMapEntry, CborValue } from '../../parser/types'
 import { useCborParser } from '../../parser/composables/useCborParser'
 
@@ -71,11 +72,25 @@ export function useCardanoCborDecoder() {
       throw wrapped
     }
 
+    return annotate(cleanHex, result)
+  }
+
+  /** Annotate a parsed item without scanning its bytes a second time. */
+  const annotate = (cleanHex: string, result: ReturnType<typeof parseWithSourceMap>, node?: CborNode): CardanoParseResult => {
+    const byOffset = new Map<number, CborNode>()
+    const index = (item: CborNode) => {
+      byOffset.set(item.start, item)
+      if (item.majorType === 2 || item.majorType === 3) byOffset.set(item.headerEnd, item)
+      item.children.forEach(index)
+    }
+    if (node) index(node)
     // Enhance source map entries with Cardano context
     const enhancedMap: CardanoSourceMapEntry[] = result.sourceMap.map(entry => {
       const bytesHex = cleanHex.substring(entry.start * 2, entry.end * 2)
-      const description = generateDescription(entry, result.value)
-      const cardanoType = detectCardanoType(entry, result.value)
+      const item = byOffset.get(entry.start)
+      const value = item ? item.value : getValueAtPath(entry.path, result.value)
+      const description = generateDescription(entry, value)
+      const cardanoType = detectCardanoType(entry, result.value, value)
 
       return {
         ...entry,
@@ -96,17 +111,15 @@ export function useCardanoCborDecoder() {
   /**
    * Generate human-readable description for a value
    */
-  const generateDescription = (entry: SourceMapEntry, rootValue: CborValue): string => {
+  const generateDescription = (entry: SourceMapEntry, value: CborValue): string => {
     // Check if this is a map key (path ends with #key)
     if (entry.path.includes('#key')) {
-      const value = getValueAtPath(entry.path, rootValue)
       if (typeof value === 'string') {
         return `map key: "${value}"`
       }
       return `map key: ${value}`
     }
 
-    const value = getValueAtPath(entry.path, rootValue)
 
     // Handle different types
     if (value === null) return 'null value'
@@ -300,8 +313,7 @@ export function useCardanoCborDecoder() {
   /**
    * Detect Cardano-specific type from context
    */
-  const detectCardanoType = (entry: SourceMapEntry, rootValue: CborValue): string | undefined => {
-    const value = getValueAtPath(entry.path, rootValue)
+  const detectCardanoType = (entry: SourceMapEntry, rootValue: CborValue, value: CborValue): string | undefined => {
 
     // Check if parent is a tag 258 (set) - get parent value
     const pathParts = entry.path.split(/[\.\[]/)
@@ -382,6 +394,7 @@ export function useCardanoCborDecoder() {
    * Get value at a specific path in the parsed structure
    */
   const getValueAtPath = (path: string, rootValue: CborValue): any => {
+    path = path.replace(/#content$/, '')
     if (!path) return rootValue
 
     let current: any = rootValue
@@ -477,14 +490,14 @@ export function useCardanoCborDecoder() {
     // Content entries have isContent: true and the path ends with #content
     if (entry.isContent) {
       // Determine the content type from the parent entry's type or from the path
-      const isTextContent = entry.type?.startsWith('→ "') || entry.path.includes('#content')
+      const isTextContent = entry.majorType === 3
 
       // For text content, try to decode as string first
       if (isTextContent) {
         let fullDecodedString = ''
         try {
           const byteArray = new Uint8Array(bytes.map(b => parseInt(b, 16)))
-          fullDecodedString = new TextDecoder('utf-8').decode(byteArray)
+          fullDecodedString = new TextDecoder('utf-8', { ignoreBOM: true }).decode(byteArray)
         } catch {
           fullDecodedString = bytes.map(b => {
             const charCode = parseInt(b, 16)
@@ -620,7 +633,7 @@ export function useCardanoCborDecoder() {
             // Text string - decode as UTF-8
             try {
               const byteArray = new Uint8Array(contentHexBytes.map(b => parseInt(b, 16)))
-              const fullDecodedString = new TextDecoder('utf-8').decode(byteArray)
+              const fullDecodedString = new TextDecoder('utf-8', { ignoreBOM: true }).decode(byteArray)
               const displayString = fullDecodedString.length > 50
                 ? fullDecodedString.substring(0, 47) + '...'
                 : fullDecodedString
@@ -665,7 +678,7 @@ export function useCardanoCborDecoder() {
       let fullDecodedString = ''
       try {
         const byteArray = new Uint8Array(contentBytes.map(b => parseInt(b, 16)))
-        fullDecodedString = new TextDecoder('utf-8').decode(byteArray)
+        fullDecodedString = new TextDecoder('utf-8', { ignoreBOM: true }).decode(byteArray)
       } catch {
         // If decoding fails, build string from individual chars
         fullDecodedString = contentBytes.map(b => {
@@ -743,6 +756,7 @@ export function useCardanoCborDecoder() {
 
   return {
     decode,
+    annotate,
     formatHex,
     getByteBreakdown
   }

@@ -7,19 +7,23 @@ ns = {'i': 'http://www.iana.org/assignments'}
 registry = ET.parse(root / 'specs/iana-cbor-tags.xml').getroot()
 updated = registry.findtext('i:updated', namespaces=ns)
 records = []
-for record in registry.findall('.//i:record', ns):
+for record in registry.findall("i:registry[@id='tags']/i:record", ns):
     value = record.findtext('i:value', '', ns)
     match = re.fullmatch(r'(\d+)(?:-(\d+))?', value)
     if not match:
         continue
     def content(name):
         element = record.find('i:' + name, ns)
-        return '' if element is None else ''.join(element.itertext()).strip()
+        if element is None: return ''
+        text = element.text or ''
+        for part in element:
+            text += (part.text or part.get('data', '')) + (part.tail or '')
+        return ' '.join(text.split())
     references = []
-    for reference in record.findall('i:xref', ns):
+    for reference in record.findall('.//i:xref', ns):
         data = reference.get('data', '')
         references.append('https://www.rfc-editor.org/rfc/' + data + '.html' if reference.get('type') == 'rfc' else data)
-    records.append(dict(start=match[1], end=match[2] or match[1], name=content('semantics'), content=content('data'), references=references))
+    records.append(dict(start=match[1], end=match[2] or match[1], name=content('semantics'), content=content('description'), references=references))
 output = f'''/** Generated from the pinned IANA registry ({updated}). Names do not imply semantic validation. */
 export interface TagDefinition {{ start: string; end: string; name: string; content: string; references: string[] }}
 export const TAG_REGISTRY_UPDATED = '{updated}'
